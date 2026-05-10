@@ -12,7 +12,7 @@ export const DistanceMatrix: React.FC<DistanceMatrixProps> = ({ matrix, source, 
   const m = source.length;
   const n = target.length;
 
-  const resultDistance = matrix[0]?.[0]?.val ?? 0;
+  const resultDistance = matrix[m]?.[n]?.val ?? 0;
 
   return (
     <>
