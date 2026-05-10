@@ -24,15 +24,6 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       <main className="flex flex-1 gap-6 md:gap-8 overflow-hidden flex-col md:flex-row min-h-0">
         {children}
       </main>
-
-      <footer className="shrink-0 mt-4 md:mt-6 flex flex-col md:flex-row justify-between items-center border-t border-black/5 pt-4 font-sans gap-2 text-center md:text-left">
-        <div className="flex gap-4 text-[10px] uppercase tracking-widest font-bold">
-          <span className="text-emerald-500">● Status: Ready</span>
-          <span className="opacity-30 hidden md:inline">● Memory: 256mb</span>
-          <span className="opacity-30">● Version: 1.0.4</span>
-        </div>
-        <p className="text-[10px] opacity-40 font-bold uppercase tracking-tighter">Visualizing Natural Language Processing Algorithms</p>
-      </footer>
     </div>
   );
 };
