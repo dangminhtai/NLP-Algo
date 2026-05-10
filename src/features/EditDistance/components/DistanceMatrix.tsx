@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useRef, useState, useCallback } from 'react';
 import { CellData } from '@/src/types/editDistance';
 import { motion, AnimatePresence } from 'motion/react';
+import { toPng } from 'html-to-image';
+import { ZoomIn, ZoomOut, RotateCcw, Download } from 'lucide-react';
 
 interface DistanceMatrixProps {
   matrix: CellData[][];
@@ -14,84 +16,129 @@ export const DistanceMatrix: React.FC<DistanceMatrixProps> = ({ matrix, source, 
 
   const resultDistance = matrix[m]?.[n]?.val ?? 0;
 
+  const matrixRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  const handleZoomIn = () => setZoom(prev => Math.min(prev + 0.2, 3));
+  const handleZoomOut = () => setZoom(prev => Math.max(prev - 0.2, 0.4));
+  const handleZoomReset = () => setZoom(1);
+
+  const handleDownload = useCallback(() => {
+    if (matrixRef.current === null) {
+      return;
+    }
+    
+    toPng(matrixRef.current, { cacheBust: true, backgroundColor: '#ffffff', pixelRatio: 2 })
+      .then((dataUrl) => {
+        const link = document.createElement('a');
+        link.download = `edit-distance-${source}-to-${target}.png`;
+        link.href = dataUrl;
+        link.click();
+      })
+      .catch((err) => {
+        console.error('Failed to export image', err);
+      });
+  }, [matrixRef, source, target]);
+
   return (
     <>
-      <div className="p-4 md:p-6 border-b border-gray-100 flex justify-between items-center bg-emerald-50 shrink-0">
+      <div className="p-4 md:p-6 border-b border-gray-100 flex flex-wrap justify-between items-center bg-emerald-50 shrink-0 gap-4">
         <h3 className="font-sans font-bold text-xs md:text-sm tracking-tight text-emerald-600">OPTIMAL ALIGNMENT MATRIX</h3>
-        <div className="flex gap-2">
-          <div className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-emerald-300"></div>
-          <div className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-sky-300"></div>
-          <div className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-yellow-300"></div>
+        <div className="flex items-center gap-3">
+          <div className="flex bg-white border border-emerald-200 rounded-lg shadow-sm text-emerald-700">
+            <button onClick={handleZoomOut} className="p-1.5 hover:bg-emerald-50 transition-colors rounded-l-lg" title="Zoom Out">
+              <ZoomOut size={16} />
+            </button>
+            <div className="px-2 py-1.5 text-xs font-bold border-x border-emerald-100 flex items-center justify-center min-w-[3rem]">
+              {Math.round(zoom * 100)}%
+            </div>
+            <button onClick={handleZoomIn} className="p-1.5 hover:bg-emerald-50 transition-colors" title="Zoom In">
+              <ZoomIn size={16} />
+            </button>
+            <button onClick={handleZoomReset} className="p-1.5 border-l border-emerald-100 hover:bg-emerald-50 transition-colors rounded-r-lg" title="Reset Zoom">
+              <RotateCcw size={16} />
+            </button>
+          </div>
+          
+          <button onClick={handleDownload} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors" title="Save Image">
+            <Download size={16} />
+            <span className="hidden sm:inline">Save</span>
+          </button>
         </div>
       </div>
       
       <div className="flex-1 overflow-auto p-4 md:p-8 flex justify-center items-center relative custom-scrollbar bg-white min-h-0">
-        <div className="flex flex-col gap-2 min-w-max m-auto">
-          {/* Render từ hàng m xuống 0 */}
-          {Array.from({ length: m + 1 }).map((_, rIndex) => {
-            const i = m - rIndex; // Chỉ số chuỗi source
-            const sourceChar = i === 0 ? '#' : source[i - 1];
+        <div 
+          className="transition-transform duration-200 ease-out origin-center"
+          style={{ transform: `scale(${zoom})` }}
+        >
+          <div ref={matrixRef} className="flex flex-col gap-2 min-w-max m-auto p-4 bg-white rounded-2xl">
+            {/* Render từ hàng m xuống 0 */}
+            {Array.from({ length: m + 1 }).map((_, rIndex) => {
+              const i = m - rIndex; // Chỉ số chuỗi source
+              const sourceChar = i === 0 ? '#' : source[i - 1];
 
-            return (
-              <div key={`row-${i}`} className="flex gap-2">
-                {/* Tiêu đề hàng (chuỗi gốc) */}
-                <div className="w-12 h-12 md:w-14 md:h-14 flex items-center justify-center font-sans font-black text-xl text-gray-300 shrink-0">
-                  {sourceChar}
-                </div>
-
-                {/* Các ô giá trị (0 đến n) */}
-                {Array.from({ length: n + 1 }).map((_, j) => {
-                  const cell = matrix[i] && matrix[i][j];
-                  if (!cell) return <div key={`empty-${i}-${j}`} className="w-12 h-12 md:w-14 md:h-14 shrink-0" />;
-
-                  const isOptimal = cell.isOptimalPath;
-                  const arrowsText = cell.arrows.join('');
-                  
-                  return (
-                    <div key={`cell-${i}-${j}`} className="w-12 h-12 md:w-14 md:h-14 shrink-0 relative">
-                      <AnimatePresence mode="popLayout">
-                        <motion.div
-                          key={`val-${isOptimal}-${cell.val}-${arrowsText}`}
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.8 }}
-                          transition={{ duration: 0.2 }}
-                          className={`absolute inset-0 flex flex-col items-center justify-center font-sans transition-colors
-                            ${isOptimal 
-                              ? 'text-lg font-bold text-emerald-600 border-2 border-emerald-200 rounded-xl bg-emerald-50 shadow-sm z-10' 
-                              : 'text-xs italic text-gray-400'
-                            }`}
-                        >
-                          {arrowsText && (
-                            <span className={isOptimal ? 'text-xs leading-none opacity-80 mb-0.5' : 'text-[10px] leading-none mb-0.5'}>
-                              {arrowsText}
-                            </span>
-                          )}
-                          <span className={isOptimal ? 'leading-none' : ''}>{cell.val}</span>
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
-
-          {/* Cột tiêu đề dưới cùng (chuỗi mục tiêu) */}
-          <div className="flex gap-2 shrink-0">
-            {/* Ô trống ở góc */}
-            <div className="w-12 h-12 md:w-14 md:h-14 font-sans font-black text-xl text-gray-300 flex items-center justify-center shrink-0">
-              {/* Corner */}
-            </div>
-            
-            {Array.from({ length: n + 1 }).map((_, j) => {
-              const targetChar = j === 0 ? '#' : target[j - 1];
               return (
-                <div key={`col-${j}`} className="w-12 h-12 md:w-14 md:h-14 flex items-center justify-center font-sans font-black text-xl text-gray-300 shrink-0">
-                  {targetChar}
+                <div key={`row-${i}`} className="flex gap-2">
+                  {/* Tiêu đề hàng (chuỗi gốc) */}
+                  <div className="w-12 h-12 md:w-14 md:h-14 flex items-center justify-center font-sans font-black text-xl text-gray-300 shrink-0">
+                    {sourceChar}
+                  </div>
+
+                  {/* Các ô giá trị (0 đến n) */}
+                  {Array.from({ length: n + 1 }).map((_, j) => {
+                    const cell = matrix[i] && matrix[i][j];
+                    if (!cell) return <div key={`empty-${i}-${j}`} className="w-12 h-12 md:w-14 md:h-14 shrink-0" />;
+
+                    const isOptimal = cell.isOptimalPath;
+                    const arrowsText = cell.arrows.join('');
+                    
+                    return (
+                      <div key={`cell-${i}-${j}`} className="w-12 h-12 md:w-14 md:h-14 shrink-0 relative">
+                        <AnimatePresence mode="popLayout">
+                          <motion.div
+                            key={`val-${isOptimal}-${cell.val}-${arrowsText}`}
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.8 }}
+                            transition={{ duration: 0.2 }}
+                            className={`absolute inset-0 flex flex-col items-center justify-center font-sans transition-colors
+                              ${isOptimal 
+                                ? 'text-lg font-bold text-emerald-600 border-2 border-emerald-200 rounded-xl bg-emerald-50 shadow-sm z-10' 
+                                : 'text-xs italic text-gray-400'
+                              }`}
+                          >
+                            {arrowsText && (
+                              <span className={isOptimal ? 'text-xs leading-none opacity-80 mb-0.5' : 'text-[10px] leading-none mb-0.5'}>
+                                {arrowsText}
+                              </span>
+                            )}
+                            <span className={isOptimal ? 'leading-none' : ''}>{cell.val}</span>
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
                 </div>
               );
             })}
+
+            {/* Cột tiêu đề dưới cùng (chuỗi mục tiêu) */}
+            <div className="flex gap-2 shrink-0">
+              {/* Ô trống ở góc */}
+              <div className="w-12 h-12 md:w-14 md:h-14 font-sans font-black text-xl text-gray-300 flex items-center justify-center shrink-0">
+                {/* Corner */}
+              </div>
+              
+              {Array.from({ length: n + 1 }).map((_, j) => {
+                const targetChar = j === 0 ? '#' : target[j - 1];
+                return (
+                  <div key={`col-${j}`} className="w-12 h-12 md:w-14 md:h-14 flex items-center justify-center font-sans font-black text-xl text-gray-300 shrink-0">
+                    {targetChar}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
