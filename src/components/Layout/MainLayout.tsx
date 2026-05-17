@@ -24,10 +24,16 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, activeTab, onT
             01. Levenshtein
           </span>
           <span 
-            className={`pb-1 cursor-pointer transition-opacity ${activeTab === 'ngram' ? 'border-b-2 border-black opacity-100' : 'opacity-40 hover:opacity-100'}`}
+            className={`pb-1 cursor-pointer transition-opacity whitespace-nowrap ${activeTab === 'ngram' ? 'border-b-2 border-black opacity-100' : 'opacity-40 hover:opacity-100'}`}
             onClick={() => onTabChange('ngram')}
           >
             02. N-Gram
+          </span>
+          <span 
+            className={`pb-1 cursor-pointer transition-opacity whitespace-nowrap ${activeTab === 'theory' ? 'border-b-2 border-black opacity-100' : 'opacity-40 hover:opacity-100'}`}
+            onClick={() => onTabChange('theory')}
+          >
+            03. Lý thuyết
           </span>
         </div>
       </header>
