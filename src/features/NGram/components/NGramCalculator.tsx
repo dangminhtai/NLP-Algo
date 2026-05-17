@@ -6,6 +6,8 @@ interface NGramCalculatorProps {
   unigramCounts: Record<string, number>;
   bigramCounts: Record<string, Record<string, number>>;
   explicitProbs: ExplicitProb[];
+  testSentences: string[];
+  setTestSentences: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
 interface CalcStep {
@@ -17,13 +19,9 @@ interface CalcStep {
 }
 
 export const NGramCalculator: React.FC<NGramCalculatorProps> = ({
-  unigramCounts, bigramCounts, explicitProbs
+  unigramCounts, bigramCounts, explicitProbs, testSentences, setTestSentences
 }) => {
   const [modelSize, setModelSize] = useState<NGramModelSize>(2);
-  const [testSentences, setTestSentences] = useState<string[]>([
-    '<s> i want english food </s>',
-    '<s> i want to spend </s>'
-  ]);
   const [newSentence, setNewSentence] = useState('');
 
   const handleAddSentence = (e: React.FormEvent) => {

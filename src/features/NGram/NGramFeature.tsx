@@ -17,6 +17,7 @@ export const NGramFeature: React.FC = () => {
           onAddExplicitProb={ngram.addExplicitProb}
           onRemoveExplicitProb={ngram.removeExplicitProb}
           onRegenerateCounts={ngram.regenerateCounts}
+          onRandomizeVocabulary={ngram.randomizeVocabulary}
         />
       </aside>
 

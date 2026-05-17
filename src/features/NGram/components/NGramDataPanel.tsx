@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ExplicitProb } from '@/src/types/ngram';
-import { RefreshCw, Plus, X } from 'lucide-react';
+import { RefreshCw, Plus, X, Shuffle } from 'lucide-react';
 
 interface NGramDataPanelProps {
   words: string[];
@@ -10,10 +10,11 @@ interface NGramDataPanelProps {
   onAddExplicitProb: (prob: ExplicitProb) => void;
   onRemoveExplicitProb: (id: string) => void;
   onRegenerateCounts: () => void;
+  onRandomizeVocabulary?: () => void;
 }
 
 export const NGramDataPanel: React.FC<NGramDataPanelProps> = ({
-  words, unigramCounts, bigramCounts, explicitProbs, onAddExplicitProb, onRemoveExplicitProb, onRegenerateCounts
+  words, unigramCounts, bigramCounts, explicitProbs, onAddExplicitProb, onRemoveExplicitProb, onRegenerateCounts, onRandomizeVocabulary
 }) => {
   const [newContext, setNewContext] = useState('');
   const [newWord, setNewWord] = useState('');
@@ -39,13 +40,26 @@ export const NGramDataPanel: React.FC<NGramDataPanelProps> = ({
       <section className="bg-white p-4 md:p-6 rounded-3xl shadow-sm border border-emerald-100 shrink-0 overflow-hidden">
         <div className="flex justify-between items-center mb-4">
           <h2 className="font-sans text-xs uppercase tracking-widest font-bold text-emerald-500">Bigram Counts Matrix</h2>
-          <button 
-            onClick={onRegenerateCounts} 
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold rounded-lg transition-colors"
-          >
-            <RefreshCw size={14} />
-            <span>Randomize</span>
-          </button>
+          <div className="flex gap-2">
+            {onRandomizeVocabulary && (
+              <button 
+                onClick={onRandomizeVocabulary} 
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold rounded-lg transition-colors"
+                title="Fetch random sentences and generate new vocabulary"
+              >
+                <Shuffle size={14} />
+                <span>Random Vocab</span>
+              </button>
+            )}
+            <button 
+              onClick={onRegenerateCounts} 
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold rounded-lg transition-colors"
+              title="Randomize counts for current vocabulary"
+            >
+              <RefreshCw size={14} />
+              <span>Random Counts</span>
+            </button>
+          </div>
         </div>
         
         <div className="overflow-x-auto custom-scrollbar pb-2">
@@ -114,40 +128,41 @@ export const NGramDataPanel: React.FC<NGramDataPanelProps> = ({
           ))}
         </div>
 
-        <form onSubmit={handleAddProb} className="flex gap-2 items-end">
-          <div className="flex-1 flex flex-col gap-1.5">
+        <form onSubmit={handleAddProb} className="flex flex-col sm:flex-row gap-3 sm:items-end">
+          <div className="w-full sm:flex-1 flex flex-col gap-1.5">
             <label className="text-[10px] font-sans uppercase font-bold opacity-50 ml-1">Context (e.g. &lt;s&gt;)</label>
             <input
               type="text"
               value={newContext}
               onChange={e => setNewContext(e.target.value)}
-              className="bg-emerald-50 font-sans border-none rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 ring-emerald-300"
+              className="w-full bg-emerald-50 font-sans border-none rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 ring-emerald-300"
               placeholder="<s>"
             />
           </div>
-          <div className="flex-1 flex flex-col gap-1.5">
+          <div className="w-full sm:flex-1 flex flex-col gap-1.5">
             <label className="text-[10px] font-sans uppercase font-bold opacity-50 ml-1">Word (e.g. i)</label>
             <input
               type="text"
               value={newWord}
               onChange={e => setNewWord(e.target.value)}
-              className="bg-emerald-50 font-sans border-none rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 ring-emerald-300"
+              className="w-full bg-emerald-50 font-sans border-none rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 ring-emerald-300"
               placeholder="i"
             />
           </div>
-          <div className="flex-1 flex flex-col gap-1.5">
+          <div className="w-full sm:flex-1 flex flex-col gap-1.5">
             <label className="text-[10px] font-sans uppercase font-bold opacity-50 ml-1">Prob</label>
             <input
               type="number"
               step="0.0001"
               value={newProb}
               onChange={e => setNewProb(e.target.value)}
-              className="bg-emerald-50 font-sans border-none rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 ring-emerald-300"
+              className="w-full bg-emerald-50 font-sans border-none rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 ring-emerald-300"
               placeholder="0.25"
             />
           </div>
-          <button type="submit" className="h-[36px] px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm flex items-center justify-center transition-colors">
+          <button type="submit" className="w-full sm:w-auto h-[36px] sm:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm flex items-center justify-center transition-colors">
             <Plus size={16} />
+            <span className="ml-1 sm:hidden font-bold text-sm">Add Probability</span>
           </button>
         </form>
       </section>

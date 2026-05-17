@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { ExplicitProb } from '@/src/types/ngram';
+import { faker } from '@faker-js/faker';
 
 const DEFAULT_WORDS = ['i', 'want', 'to', 'eat', 'chinese', 'food', 'lunch', 'spend', 'english'];
 
@@ -47,7 +48,7 @@ function generateRandomCounts(words: string[]) {
 }
 
 export function useNGram() {
-  const [words] = useState<string[]>(DEFAULT_WORDS);
+  const [words, setWords] = useState<string[]>(DEFAULT_WORDS);
   const [counts, setCounts] = useState({ unigramCounts: INITIAL_UNIGRAMS, bigramCounts: INITIAL_BIGRAMS });
   
   const [explicitProbs, setExplicitProbs] = useState<ExplicitProb[]>([
@@ -60,8 +61,54 @@ export function useNGram() {
     { id: '7', word: 'eat', context: ['<s>'], prob: 0.048 },
   ]);
 
+  const [testSentences, setTestSentences] = useState<string[]>([
+    '<s> i want english food </s>',
+    '<s> i want to spend </s>'
+  ]);
+
   const regenerateCounts = () => {
     setCounts(generateRandomCounts(words));
+  };
+
+  const randomizeVocabulary = () => {
+    const rawPhrase = faker.hacker.phrase().toLowerCase().replace(/[^a-z ]/g, '');
+    const tokens = rawPhrase.split(' ').filter(w => w.length > 0);
+    const newWords = Array.from(new Set(tokens)).slice(0, 9);
+    
+    while(newWords.length < 9) {
+      const extra = faker.word.sample().toLowerCase();
+      if (!newWords.includes(extra)) newWords.push(extra);
+    }
+    
+    // Filter tokens to only include ones in our vocab matrix (the first 9)
+    const validTokens = tokens.filter(t => newWords.includes(t));
+    if (validTokens.length === 0) validTokens.push(newWords[0]);
+    
+    const sentence = ['<s>', ...validTokens, '</s>'].join(' ');
+
+    const newCounts = generateRandomCounts(newWords);
+    
+    // Guarantee that bigrams in our valid sentence have count > 0
+    for(let i = 0; i < validTokens.length - 1; i++) {
+        const w1 = validTokens[i];
+        const w2 = validTokens[i+1];
+        if (newCounts.bigramCounts[w1][w2] === 0) {
+            newCounts.bigramCounts[w1][w2] = Math.floor(Math.random() * 50) + 10;
+        }
+    }
+
+    setWords(newWords);
+    setCounts(newCounts);
+    setTestSentences([sentence]);
+    
+    // Create random explicit probs for <s> and </s> to prevent 0 prob
+    const firstWord = validTokens[0];
+    const lastWord = validTokens[validTokens.length - 1];
+    
+    setExplicitProbs([
+      { id: Date.now().toString() + '-1', word: firstWord, context: ['<s>'], prob: parseFloat((Math.random() * 0.4 + 0.1).toFixed(3)) },
+      { id: Date.now().toString() + '-2', word: '</s>', context: [lastWord], prob: parseFloat((Math.random() * 0.8 + 0.1).toFixed(3)) }
+    ]);
   };
 
   const addExplicitProb = (prob: ExplicitProb) => {
@@ -77,7 +124,10 @@ export function useNGram() {
     unigramCounts: counts.unigramCounts,
     bigramCounts: counts.bigramCounts,
     explicitProbs,
+    testSentences,
+    setTestSentences,
     regenerateCounts,
+    randomizeVocabulary,
     addExplicitProb,
     removeExplicitProb,
   };
