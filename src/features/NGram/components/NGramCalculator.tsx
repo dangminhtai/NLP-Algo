@@ -159,15 +159,15 @@ export const NGramCalculator: React.FC<NGramCalculatorProps> = ({
 
       <div className="flex-1 overflow-auto p-4 md:p-6 bg-slate-50 relative custom-scrollbar flex flex-col gap-6">
         
-        <form onSubmit={handleAddSentence} className="flex gap-2 shrink-0">
+        <form onSubmit={handleAddSentence} className="flex flex-col sm:flex-row gap-2 shrink-0">
           <input
             type="text"
             value={newSentence}
             onChange={e => setNewSentence(e.target.value)}
-            className="flex-1 bg-white border border-emerald-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 ring-emerald-300 shadow-sm font-mono"
+            className="flex-1 w-full bg-white border border-emerald-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 ring-emerald-300 shadow-sm font-mono"
             placeholder="<s> i want to eat chinese food </s>"
           />
-          <button type="submit" className="px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-colors text-sm">
+          <button type="submit" className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm transition-colors text-sm">
             Evaluate
           </button>
         </form>

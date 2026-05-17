@@ -32,7 +32,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, activeTab, onT
         </div>
       </header>
       
-      <main className="flex flex-1 gap-6 md:gap-8 overflow-hidden flex-col md:flex-row min-h-0">
+      <main className="flex flex-1 gap-6 md:gap-8 overflow-y-auto overflow-x-hidden md:overflow-hidden flex-col md:flex-row min-h-0 custom-scrollbar">
         {children}
       </main>
     </div>
