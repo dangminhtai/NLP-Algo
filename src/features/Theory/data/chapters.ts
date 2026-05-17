@@ -72,13 +72,13 @@ Thay vì coi "từ" là đơn vị nhỏ nhất, ta chia từ thành các đơn 
 Một phương pháp định lượng mức độ "không giống nhau" giữa hai chuỗi bằng số lượng tối thiểu các thao tác chỉnh sửa (chèn, xóa, thay thế). Thường dùng khoảng cách Levenshtein.
 
 **Công thức truy hồi:**
-\`\`\`math
+$$
 D[i, j] = \\min \\begin{cases} 
 D[i-1, j] + 1 & \\text{(Xóa - Deletion)} \\\\
 D[i, j-1] + 1 & \\text{(Chèn - Insertion)} \\\\
 D[i-1, j-1] + \\begin{cases} 2 & \\text{nếu } S_1[i] \\neq S_2[j] \\text{ (Thay thế - Substitution)} \\\\ 0 & \\text{nếu } S_1[i] = S_2[j] \\end{cases} 
 \\end{cases}
-\`\`\`
+$$
 *(Chú ý trong bài toán NLP thường cho chi phí thay thế = 2 vì nó tương đương 1 phép Xóa + 1 phép Chèn).*
 `
   },
@@ -154,12 +154,12 @@ Với điều kiện: $\\lambda_1 + \\lambda_2 + \\lambda_3 = 1$. Giá trị $\\
 
 ### 7.3. Stupid Backoff
 Đơn giản, tốc độ và hiệu quả cho dữ liệu Web-scale. Dùng N-gram bậc cao nhất có Count $> 0$, nếu 0 thì lùi bậc và nhân với hệ số phạt $\\alpha$ (thường là $0.4$).
-\`\`\`math
+$$
 S(w_i | w_{i-N+1:i-1}) = \\begin{cases}
 \\frac{\\text{count}(w_{i-N+1:i})}{\\text{count}(w_{i-N+1:i-1})} & \\text{khi count} > 0 \\\\
 0.4 \\times S(w_i | w_{i-N+2:i-1}) & \\text{ngược lại}
 \\end{cases}
-\`\`\`
+$$
 `
   }
 ];

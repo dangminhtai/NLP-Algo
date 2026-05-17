@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
+import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { chapters } from './data/chapters';
@@ -37,7 +38,7 @@ export const TheoryFeature: React.FC = () => {
         <div className="flex-1 overflow-y-auto custom-scrollbar">
           <div className="p-6 md:p-10 max-w-4xl mx-auto prose prose-emerald prose-sm md:prose-base prose-headings:font-sans prose-headings:font-bold prose-h1:text-emerald-700 prose-h2:text-emerald-600 prose-a:text-blue-600 w-full">
             <ReactMarkdown
-              remarkPlugins={[remarkMath]}
+              remarkPlugins={[remarkMath, remarkGfm]}
               rehypePlugins={[rehypeKatex]}
             >
               {activeChapter.content}

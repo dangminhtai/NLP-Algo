@@ -8,6 +8,21 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
+@layer components {
+  .prose code::before {
+    content: none !important;
+  }
+  .prose code::after {
+    content: none !important;
+  }
+  .prose code {
+    @apply px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-600 font-mono text-[0.875em] font-medium border border-emerald-100;
+  }
+  .prose pre code {
+    @apply p-0 bg-transparent text-inherit border-none rounded-none text-[1em];
+  }
+}
+
 body {
   font-family: var(--font-sans);
 }
